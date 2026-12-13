@@ -1,0 +1,6 @@
+data/raw/
+outputs/
+.Rhistory
+.RData
+.env
+.DS_Store
