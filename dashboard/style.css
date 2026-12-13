@@ -1,0 +1,32 @@
+body {background:#eff4f6;color:#142f46;font:15px/1.4 "Helvetica Neue",Arial,sans-serif}
+.wrap {max-width:1240px;margin:auto;padding:26px 16px}
+.top,.cards,.pair {display:grid;gap:16px;margin-bottom:16px}
+.top {grid-template-columns:1fr 155px 155px;align-items:end;margin-bottom:22px}
+.form-group {width:100%!important;margin:0}
+label,span,footer {color:#52697c;font-size:13px}
+h1,h2,h4 {font-weight:650;margin:4px 0;letter-spacing:-.5px}
+h1 {font-size:33px} h2 {font-size:clamp(20px,2.3vw,32px);margin:7px 0}
+small,th {text-transform:uppercase;letter-spacing:1.3px;font-weight:bold;font-size:11px;color:#00756e}
+.cards {grid-template-columns:repeat(4,1fr)}
+.box {background:white;padding:19px 23px;border:1px solid #dce5eb;border-radius:14px;min-width:0}
+.cards .box:first-child {background:#13354c;color:white}
+.cards .box:first-child small,.cards .box:first-child span {color:#a3e2da}
+.pair {grid-template-columns:1.45fr 1fr}
+.trend {display:flex;align-items:end;height:178px;gap:5px;padding:0 10px}
+.month {flex:1;min-width:0;text-align:center}
+.month span {display:block;height:18px;white-space:nowrap;font-size:11px;margin:8px -14px 0}
+.month strong {display:block;color:#bd4429;font-size:13px;margin:0 -15px 6px}
+.column,.peak {background:#13877e;border-radius:4px 4px 0 0;height:100%}
+.peak {background:#e36746}
+.month:hover {filter:brightness(.75)}
+.rowhead {display:flex;justify-content:space-between;align-items:center}
+.rowhead .form-group {width:auto!important}
+.score {margin-top:16px}
+.score strong {font-size:20px}
+.track {background:#edf2f5;margin:4px 0;height:9px}
+.track>div {border-radius:4px}
+table {width:100%;margin:11px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+th,td {text-align:right;padding:7px 0;border-bottom:1px solid #edf2f5;letter-spacing:0}
+th:first-child,td:first-child {text-align:left;overflow-wrap:anywhere;max-width:150px}
+td:last-child {font-weight:bold}
+@media(max-width:850px){.pair{grid-template-columns:1fr}.cards,.top{grid-template-columns:1fr 1fr}.top>div:first-child{grid-column:span 2}.wrap{padding:12px 0}.box{padding:13px}.rowhead{flex-wrap:wrap}}

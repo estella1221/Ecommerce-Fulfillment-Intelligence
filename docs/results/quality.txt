@@ -1,0 +1,35 @@
+           check_name           | affected_rows
+--------------------------------+---------------
+ order_grain_difference         |             0
+ missing_review                 |           768
+ delivered_without_valid_timing |             8
+ duplicate_fact_ids             |             0
+(4 rows)
+
+ order_status | count
+--------------+-------
+ delivered    | 96478
+ shipped      |  1107
+ canceled     |   625
+ unavailable  |   609
+ invoiced     |   314
+ processing   |   301
+ created      |     5
+ approved     |     2
+(8 rows)
+
+ source_reviews | reviewed_orders
+----------------+-----------------
+          99224 |           98673
+(1 row)
+
+   source    | raw_rows | kept_rows
+-------------+----------+-----------
+ customers   |    99441 |     99441
+ sellers     |     3095 |      3095
+ products    |    32951 |     32951
+ orders      |    99441 |     99441
+ order_items |   112650 |    112650
+ payments    |   103886 |    103886
+ reviews     |    99224 |     99224
+(7 rows)
