@@ -1,0 +1,103 @@
+SET
+DROP INDEX
+ANALYZE
+PREPARE
+                                                                                    QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..3300.61 rows=6148 width=115) (actual time=0.003..4.764 rows=6167 loops=1)
+   Filter: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Rows Removed by Filter: 93274
+   Buffers: shared hit=1809
+ Planning:
+   Buffers: shared hit=46 read=1
+ Planning Time: 0.109 ms
+ Execution Time: 4.865 ms
+(8 rows)
+
+                                                                                    QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..3300.61 rows=6148 width=115) (actual time=0.003..4.405 rows=6167 loops=1)
+   Filter: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Rows Removed by Filter: 93274
+   Buffers: shared hit=1809
+ Planning Time: 0.001 ms
+ Execution Time: 4.497 ms
+(6 rows)
+
+                                                                                    QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..3300.61 rows=6148 width=115) (actual time=0.003..4.362 rows=6167 loops=1)
+   Filter: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Rows Removed by Filter: 93274
+   Buffers: shared hit=1809
+ Planning Time: 0.001 ms
+ Execution Time: 4.463 ms
+(6 rows)
+
+                                                                                    QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..3300.61 rows=6148 width=115) (actual time=0.003..4.439 rows=6167 loops=1)
+   Filter: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Rows Removed by Filter: 93274
+   Buffers: shared hit=1809
+ Planning Time: 0.000 ms
+ Execution Time: 4.535 ms
+(6 rows)
+
+CREATE INDEX
+                                                                                         QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=131.31..2032.53 rows=6148 width=115) (actual time=0.301..0.956 rows=6167 loops=1)
+   Recheck Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Heap Blocks: exact=1754
+   Buffers: shared hit=1754 read=19
+   ->  Bitmap Index Scan on orders_purchase_idx  (cost=0.00..129.77 rows=6148 width=0) (actual time=0.217..0.217 rows=6167 loops=1)
+         Index Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared read=19
+ Planning:
+   Buffers: shared hit=26 read=1
+ Planning Time: 0.111 ms
+ Execution Time: 1.059 ms
+(11 rows)
+
+                                                                                         QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=131.31..2032.53 rows=6148 width=115) (actual time=0.284..0.632 rows=6167 loops=1)
+   Recheck Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Heap Blocks: exact=1754
+   Buffers: shared hit=1773
+   ->  Bitmap Index Scan on orders_purchase_idx  (cost=0.00..129.77 rows=6148 width=0) (actual time=0.198..0.198 rows=6167 loops=1)
+         Index Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=19
+ Planning Time: 0.001 ms
+ Execution Time: 0.731 ms
+(9 rows)
+
+                                                                                         QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=131.31..2032.53 rows=6148 width=115) (actual time=0.261..0.613 rows=6167 loops=1)
+   Recheck Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Heap Blocks: exact=1754
+   Buffers: shared hit=1773
+   ->  Bitmap Index Scan on orders_purchase_idx  (cost=0.00..129.77 rows=6148 width=0) (actual time=0.176..0.176 rows=6167 loops=1)
+         Index Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=19
+ Planning Time: 0.001 ms
+ Execution Time: 0.711 ms
+(9 rows)
+
+                                                                                         QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on orders  (cost=131.31..2032.53 rows=6148 width=115) (actual time=0.239..0.589 rows=6167 loops=1)
+   Recheck Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+   Heap Blocks: exact=1754
+   Buffers: shared hit=1773
+   ->  Bitmap Index Scan on orders_purchase_idx  (cost=0.00..129.77 rows=6148 width=0) (actual time=0.170..0.170 rows=6167 loops=1)
+         Index Cond: ((order_purchase_timestamp >= '2018-06-01 00:00:00'::timestamp without time zone) AND (order_purchase_timestamp < '2018-07-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=19
+ Planning Time: 0.000 ms
+ Execution Time: 0.685 ms
+(9 rows)
+
+DEALLOCATE
+CREATE INDEX

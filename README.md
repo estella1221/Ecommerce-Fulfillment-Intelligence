@@ -1,39 +1,55 @@
 # E-commerce Fulfillment Intelligence
 
-A SQL-first business intelligence project investigating delivery reliability, seller exposure and customer experience using the public Olist marketplace dataset. Independent portfolio project, not Amazon data.
+Where should an operations team investigate missed delivery promises first? This SQL-first analysis follows 99,441 orders from the [Olist Brazilian marketplace](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from September 2016 through October 2018. It connects delivery performance to customer reviews and distinguishes high-volume destinations from those with unusually high delay rates.
 
-## Business objective
-Identify where late deliveries concentrate, monitor fulfillment performance, and assess whether delivery delays are associated with poor reviews.
+**93.23% on time** · **6,534 late deliveries** · **R$16,008,872.12 in recorded payments**
+
+![Shiny dashboard showing monthly delays, customer ratings, seller exposure and destination states](docs/dashboard.png)
+
+## What I would investigate
+
+- **Start with Rio de Janeiro in March 2018.** Across all months, São Paulo accounted for the most delays (1,820). In March, Rio had more late orders than São Paulo (298 vs. 280) with less than a third as many eligible deliveries. Compare purchase-to-carrier and carrier-to-customer times on those routes before changing promises.
+- **Test proactive updates for delayed orders.** Among reviewed deliveries, 62.36% of late orders received an average score of 2 or less, compared with 9.23% of on-time orders. A randomized notification pilot could measure whether earlier communication improves satisfaction.
+- **Review sellers in context.** The seller with the largest late count had 172 delays across 1,772 eligible orders. Compare similar routes, months and product mixes before attributing delays to a seller.
+
+[Results and statistical assumptions](docs/analysis.md) · [SQL output](docs/results/analysis.txt) · [Dashboard walkthrough](docs/dashboard.md) · [Data model](docs/model.md)
 
 ## Architecture
-Raw CSV → transactional R load → PostgreSQL relational tables → order-grain analytical views → SQL KPIs → Tableau-ready exports and R statistical analysis.
 
-## Reproduce locally
-1. Install PostgreSQL and R. Create a dedicated database named `olist` (`createdb olist`). Configure PostgreSQL credentials using standard PG environment variables or `.pgpass`; never commit credentials.
-2. Download [Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and extract the CSVs into `data/raw/`. Seven source tables are used; geolocation and category translation are not required.
-3. From the repository root, run:
-
-```sh
-psql -d olist -v ON_ERROR_STOP=1 -f sql/01_schema.sql
-Rscript -e 'install.packages(c("DBI","RPostgres","readr"), repos="https://cloud.r-project.org")'
-Rscript scripts/etl.R
-psql -d olist -v ON_ERROR_STOP=1 -f sql/02_views.sql
-psql -d olist -v ON_ERROR_STOP=1 -f sql/03_quality.sql
-psql -d olist -v ON_ERROR_STOP=1 -f sql/04_analysis.sql
-psql -d olist -v ON_ERROR_STOP=1 -f sql/05_optimization.sql
-Rscript scripts/export.R
+```mermaid
+flowchart LR
+  A[Olist CSVs] --> B[R loader and PostgreSQL COPY]
+  B --> C[Constrained tables]
+  C --> D[Order fact and exposure views]
+  D --> E[SQL checks and KPIs]
+  D --> F[Local CSV exports]
+  F --> G[R tests and logistic regression]
+  F --> H[Shiny dashboard]
 ```
 
-The ETL replaces project tables transactionally on each run. Use a dedicated database. Review quality checks before interpreting results.
+PostgreSQL handles the joins, quality checks, conditional aggregation, rolling rates, rankings and query plans. R orchestrates the load, estimates confidence intervals and serves the dashboard. A June order lookup took 4.497 ms before indexing and 0.711 ms after indexing in a [local benchmark](docs/analysis.md#query-performance).
 
-## Design decisions
-- One row per order in `order_fact`; items, payments and reviews are aggregated before joining to avoid fan-out.
-- On-time delivery uses calendar dates and only delivered orders with valid timestamps and an estimated delivery date.
-- Payment value is not profit or recognized revenue. Missing payment and review values remain null.
-- Seller and category metrics measure exposure, not responsibility for delays. Minimum 30 eligible deliveries for rankings.
-- R compares reviewed orders using Welch's test and an exploratory logistic model of low ratings (order-average rating ≤2). Repeated customers, review selection, confounding and ordinal ratings limit inference.
+## Run locally
 
-## Status
-Source code is provided; full dataset execution, measured query performance, empirical findings and a published Tableau dashboard are not yet verified. No numerical business findings are claimed.
+Use a **dedicated database**. Each load replaces the `fulfillment` schema with `DROP SCHEMA ... CASCADE`, including dependent objects. A failed load rolls back. The script never needs database credentials in source files.
 
-See [dashboard specification](docs/dashboard.md) for the dashboard build specification.
+Tested with PostgreSQL 16.16, R 4.5.2 and Shiny 1.14.0. Use PostgreSQL 16 with matching command-line tools on PATH, a running server, Bash, curl, unzip and shasum. On macOS with Homebrew, install `postgresql@16`, add `$(brew --prefix postgresql@16)/bin` to PATH and start the server with `brew services start postgresql@16`. Configure standard PG environment variables or a local .pgpass file if required.
+
+From the repository root, create the database once and install Shiny if needed.
+
+```sh
+createdb olist
+Rscript -e 'if (!requireNamespace("shiny", quietly=TRUE)) install.packages("shiny", repos="https://cloud.r-project.org")'
+```
+
+Then run the pipeline and launch the dashboard.
+
+```sh
+export PGDATABASE=olist
+bash scripts/run.sh
+Rscript -e 'shiny::runApp("dashboard", launch.browser=TRUE)'
+```
+
+The first run downloads the [source data](data/README.md). Later runs reuse local CSVs. SQL and dashboard tests run automatically. The optional `bash tests/rollback.sh` checks that a conflicting key leaves the previous fact table intact. Run it after a successful load in the dedicated database.
+
+Local `outputs/` contains four Tableau-compatible CSVs, SQL results, execution plans and R estimates. [Saved evidence](docs/results/) contains aggregate reports only. This independent portfolio project uses public Olist records and has no affiliation with Amazon.
